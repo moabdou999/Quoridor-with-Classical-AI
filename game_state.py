@@ -9,22 +9,28 @@ WALL = "WALL"
 
 
 class GameState:
-    def __init__(self):
+    def __init__(self, size=9, wall_count=10):
+        if type(size) is not int or size not in (5, 7, 9, 11, 13):
+            raise ValueError("Choose an odd board size from 5 to 13.")
+        if type(wall_count) is not int or not 0 <= wall_count <= 30:
+            raise ValueError("Wall count must be 0 to 30.")
+        self.size = size
+        self.wall_count = wall_count
         self.reset()
 
     def reset(self):
         """Start a fresh game and discard all previous actions."""
-        self.board = [[EMPTY] * BOARD_SIZE for _ in range(BOARD_SIZE)]
-        self.walls = [[EMPTY] * WALL_SIZE for _ in range(WALL_SIZE)]
+        self.board = [[EMPTY] * self.size for _ in range(self.size)]
+        self.walls = [[EMPTY] * (self.size-1) for _ in range(self.size-1)]
 
-        center = BOARD_SIZE // 2
+        center = self.size // 2
         self.player1_pos = (0, center)
-        self.player2_pos = (BOARD_SIZE - 1, center)
+        self.player2_pos = (self.size - 1, center)
         self.board[0][center] = PLAYER_1
         self.board[-1][center] = PLAYER_2
 
-        self.player1_walls = 10
-        self.player2_walls = 10
+        self.player1_walls = self.wall_count
+        self.player2_walls = self.wall_count
         self.current_player = PLAYER_1
         self.winner = None
         self.history = []
@@ -50,7 +56,7 @@ class GameState:
 
     def check_winner(self):
         """Return the winner's ID or None without changing the game."""
-        if self.player1_pos[0] == BOARD_SIZE - 1:
+        if self.player1_pos[0] == self.size - 1:
             return PLAYER_1
         if self.player2_pos[0] == 0:
             return PLAYER_2
